@@ -1,0 +1,182 @@
+##############################################################################
+#  Dify Bridge Pro — docker-compose.yml (standalone / importavel)
+#
+#  ANTES DE IMPORTAR: substitua os 6 valores marcados com <PREENCHA_...>
+#  Compativel com: Portainer Stacks, Coolify, Easypanel, docker compose CLI
+#
+#  Gere os valores com:
+#    Hash da senha : python3 -c "import hashlib; print(hashlib.sha256(b'SENHA').hexdigest())"
+#    JWT secret    : python3 -c "import secrets; print(secrets.token_hex(32))"
+##############################################################################
+
+services:
+
+  # ── App Flask (Dify Bridge Pro) ───────────────────────────────────────────
+  app:
+    image: python:3.12-slim
+    container_name: dify-bridge-app
+    restart: unless-stopped
+    working_dir: /app
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -e
+        apt-get update -qq && apt-get install -y --no-install-recommends curl -qq
+        pip install --no-cache-dir flask requests python-dotenv gunicorn PyJWT
+        mkdir -p /data /app/static
+        echo "aW1wb3J0IG9zLCBzcWxpdGUzLCBsb2dnaW5nLCBoYXNobGliLCBzZWNyZXRzLCB0aW1lCmZyb20gZGF0ZXRpbWUgaW1wb3J0IGRhdGV0aW1lLCB0aW1lZGVsdGEKZnJvbSBmdW5jdG9vbHMgaW1wb3J0IHdyYXBzCmltcG9ydCByZXF1ZXN0cywgand0CmZyb20gZmxhc2sgaW1wb3J0IEZsYXNrLCByZXF1ZXN0LCBqc29uaWZ5LCBzZW5kX2Zyb21fZGlyZWN0b3J5Cgpsb2dnaW5nLmJhc2ljQ29uZmlnKGxldmVsPWxvZ2dpbmcuSU5GTywgZm9ybWF0PSclKGFzY3RpbWUpcyBbJShsZXZlbG5hbWUpc10gJShtZXNzYWdlKXMnLAogICAgaGFuZGxlcnM9W2xvZ2dpbmcuRmlsZUhhbmRsZXIoJy9kYXRhL2JyaWRnZS5sb2cnKSwgbG9nZ2luZy5TdHJlYW1IYW5kbGVyKCldKQpsb2cgPSBsb2dnaW5nLmdldExvZ2dlcihfX25hbWVfXykKClZFUklGWV9UT0tFTiA9IG9zLmVudmlyb25bJ1ZFUklGWV9UT0tFTiddCkFETUlOX1BBU1NXT1JEX0hBU0ggPSBvcy5lbnZpcm9uWydBRE1JTl9QQVNTV09SRF9IQVNIJ10KSldUX1NFQ1JFVCA9IG9zLmVudmlyb24uZ2V0KCdKV1RfU0VDUkVUJywgJ2NoYW5nZW1lJykKSldUX0VYUF9IT1VSUyA9IGludChvcy5lbnZpcm9uLmdldCgnSldUX0VYUF9IT1VSUycsIDgpKQpEQl9QQVRIID0gb3MuZW52aXJvbi5nZXQoJ0RCX1BBVEgnLCAnL2RhdGEvYnJpZGdlLmRiJykKTUVUQV9TRU5EX1VSTCA9ICdodHRwczovL2dyYXBoLmZhY2Vib29rLmNvbS92MTkuMC9tZS9tZXNzYWdlcycKCmFwcCA9IEZsYXNrKF9fbmFtZV9fLCBzdGF0aWNfZm9sZGVyPScvYXBwL3N0YXRpYycpCgpkZWYgZ2V0X2RiKCk6CiAgICBjb25uID0gc3FsaXRlMy5jb25uZWN0KERCX1BBVEgpCiAgICBjb25uLnJvd19mYWN0b3J5ID0gc3FsaXRlMy5Sb3cKICAgIHJldHVybiBjb25uCgpkZWYgaW5pdF9kYigpOgogICAgd2l0aCBnZXRfZGIoKSBhcyBjOgogICAgICAgIGMuZXhlY3V0ZXNjcmlwdCgiIiIKICAgICAgICAgICAgQ1JFQVRFIFRBQkxFIElGIE5PVCBFWElTVFMgY2xpZW50cygKICAgICAgICAgICAgICAgIGlkIElOVEVHRVIgUFJJTUFSWSBLRVkgQVVUT0lOQ1JFTUVOVCwKICAgICAgICAgICAgICAgIG5hbWUgVEVYVCBOT1QgTlVMTCwKICAgICAgICAgICAgICAgIGluc3RhZ3JhbV9wYWdlX2lkIFRFWFQgTk9UIE5VTEwgVU5JUVVFLAogICAgICAgICAgICAgICAgcGFnZV9hY2Nlc3NfdG9rZW4gVEVYVCBOT1QgTlVMTCwKICAgICAgICAgICAgICAgIGRpZnlfYXBpX2tleSBURVhUIE5PVCBOVUxMLAogICAgICAgICAgICAgICAgZGlmeV9hcGlfdXJsIFRFWFQgTk9UIE5VTEwgREVGQVVMVCAnaHR0cHM6Ly9hcGkuZGlmeS5haS92MS9jaGF0LW1lc3NhZ2VzJywKICAgICAgICAgICAgICAgIGFjdGl2ZSBJTlRFR0VSIE5PVCBOVUxMIERFRkFVTFQgMSwKICAgICAgICAgICAgICAgIGNyZWF0ZWRfYXQgREFURVRJTUUgREVGQVVMVCBDVVJSRU5UX1RJTUVTVEFNUAogICAgICAgICAgICApOwogICAgICAgICAgICBDUkVBVEUgVEFCTEUgSUYgTk9UIEVYSVNUUyBzZXNzaW9ucygKICAgICAgICAgICAgICAgIGlkIElOVEVHRVIgUFJJTUFSWSBLRVkgQVVUT0lOQ1JFTUVOVCwKICAgICAgICAgICAgICAgIGNsaWVudF9pZCBJTlRFR0VSIE5PVCBOVUxMIFJFRkVSRU5DRVMgY2xpZW50cyhpZCkgT04gREVMRVRFIENBU0NBREUsCiAgICAgICAgICAgICAgICBpbnN0YWdyYW1fdXNlcl9pZCBURVhUIE5PVCBOVUxMLAogICAgICAgICAgICAgICAgZGlmeV9jb252ZXJzYXRpb25faWQgVEVYVCBOT1QgTlVMTCwKICAgICAgICAgICAgICAgIHVwZGF0ZWRfYXQgREFURVRJTUUgREVGQVVMVCBDVVJSRU5UX1RJTUVTVEFNUCwKICAgICAgICAgICAgICAgIFVOSVFVRShjbGllbnRfaWQsIGluc3RhZ3JhbV91c2VyX2lkKQogICAgICAgICAgICApOwogICAgICAgICAgICBDUkVBVEUgVEFCTEUgSUYgTk9UIEVYSVNUUyBtZXNzYWdlX2xvZygKICAgICAgICAgICAgICAgIGlkIElOVEVHRVIgUFJJTUFSWSBLRVkgQVVUT0lOQ1JFTUVOVCwKICAgICAgICAgICAgICAgIGNsaWVudF9pZCBJTlRFR0VSIE5PVCBOVUxMIFJFRkVSRU5DRVMgY2xpZW50cyhpZCkgT04gREVMRVRFIENBU0NBREUsCiAgICAgICAgICAgICAgICBkaXJlY3Rpb24gVEVYVCBOT1QgTlVMTCBDSEVDSyhkaXJlY3Rpb24gSU4oJ2luJywnb3V0JykpLAogICAgICAgICAgICAgICAgY3JlYXRlZF9hdCBEQVRFVElNRSBERUZBVUxUIENVUlJFTlRfVElNRVNUQU1QCiAgICAgICAgICAgICk7CiAgICAgICAgIiIiKQoKZGVmIGdldF9jb252KGNpZCwgdWlkKToKICAgIHdpdGggZ2V0X2RiKCkgYXMgYzoKICAgICAgICByID0gYy5leGVjdXRlKCdTRUxFQ1QgZGlmeV9jb252ZXJzYXRpb25faWQgRlJPTSBzZXNzaW9ucyBXSEVSRSBjbGllbnRfaWQ9PyBBTkQgaW5zdGFncmFtX3VzZXJfaWQ9PycsIChjaWQsIHVpZCkpLmZldGNob25lKCkKICAgIHJldHVybiByWydkaWZ5X2NvbnZlcnNhdGlvbl9pZCddIGlmIHIgZWxzZSBOb25lCgpkZWYgc2F2ZV9jb252KGNpZCwgdWlkLCBjb252KToKICAgIHdpdGggZ2V0X2RiKCkgYXMgYzoKICAgICAgICBjLmV4ZWN1dGUoJ0lOU0VSVCBJTlRPIHNlc3Npb25zKGNsaWVudF9pZCxpbnN0YWdyYW1fdXNlcl9pZCxkaWZ5X2NvbnZlcnNhdGlvbl9pZCx1cGRhdGVkX2F0KSBWQUxVRVMoPyw/LD8sQ1VSUkVOVF9USU1FU1RBTVApIE9OIENPTkZMSUNUKGNsaWVudF9pZCxpbnN0YWdyYW1fdXNlcl9pZCkgRE8gVVBEQVRFIFNFVCBkaWZ5X2NvbnZlcnNhdGlvbl9pZD1leGNsdWRlZC5kaWZ5X2NvbnZlcnNhdGlvbl9pZCx1cGRhdGVkX2F0PUNVUlJFTlRfVElNRVNUQU1QJywgKGNpZCwgdWlkLCBjb252KSkKCmRlZiBsb2dfbXNnKGNpZCwgZCk6CiAgICB3aXRoIGdldF9kYigpIGFzIGM6CiAgICAgICAgYy5leGVjdXRlKCdJTlNFUlQgSU5UTyBtZXNzYWdlX2xvZyhjbGllbnRfaWQsZGlyZWN0aW9uKSBWQUxVRVMoPyw/KScsIChjaWQsIGQpKQoKZGVmIG1ha2VfdG9rZW4oKToKICAgIHJldHVybiBqd3QuZW5jb2RlKHsnc3ViJzonYWRtaW4nLCdleHAnOmRhdGV0aW1lLnV0Y25vdygpK3RpbWVkZWx0YShob3Vycz1KV1RfRVhQX0hPVVJTKSwnaWF0JzpkYXRldGltZS51dGNub3coKX0sIEpXVF9TRUNSRVQsIGFsZ29yaXRobT0nSFMyNTYnKQoKZGVmIHJlcXVpcmVfYXV0aChmKToKICAgIEB3cmFwcyhmKQogICAgZGVmIGRlY29yYXRlZCgqYXJncywgKiprd2FyZ3MpOgogICAgICAgIGggPSByZXF1ZXN0LmhlYWRlcnMuZ2V0KCdBdXRob3JpemF0aW9uJywgJycpCiAgICAgICAgaWYgbm90IGguc3RhcnRzd2l0aCgnQmVhcmVyICcpOgogICAgICAgICAgICByZXR1cm4ganNvbmlmeSh7J2Vycm9yJzogJ1Rva2VuIGF1c2VudGUnfSksIDQwMQogICAgICAgIHRyeToKICAgICAgICAgICAgand0LmRlY29kZShoLnNwbGl0KCcgJywgMSlbMV0sIEpXVF9TRUNSRVQsIGFsZ29yaXRobXM9WydIUzI1NiddKQogICAgICAgIGV4Y2VwdCBqd3QuRXhwaXJlZFNpZ25hdHVyZUVycm9yOgogICAgICAgICAgICByZXR1cm4ganNvbmlmeSh7J2Vycm9yJzogJ1Rva2VuIGV4cGlyYWRvJ30pLCA0MDEKICAgICAgICBleGNlcHQgand0LkludmFsaWRUb2tlbkVycm9yOgogICAgICAgICAgICByZXR1cm4ganNvbmlmeSh7J2Vycm9yJzogJ1Rva2VuIGludmFsaWRvJ30pLCA0MDEKICAgICAgICByZXR1cm4gZigqYXJncywgKiprd2FyZ3MpCiAgICByZXR1cm4gZGVjb3JhdGVkCgpAYXBwLnJvdXRlKCcvd2ViaG9vaycsIG1ldGhvZHM9WydHRVQnXSkKZGVmIHZlcmlmeSgpOgogICAgbSA9IHJlcXVlc3QuYXJncy5nZXQoJ2h1Yi5tb2RlJykKICAgIHQgPSByZXF1ZXN0LmFyZ3MuZ2V0KCdodWIudmVyaWZ5X3Rva2VuJykKICAgIGMgPSByZXF1ZXN0LmFyZ3MuZ2V0KCdodWIuY2hhbGxlbmdlJykKICAgIGlmIG0gPT0gJ3N1YnNjcmliZScgYW5kIHQgPT0gVkVSSUZZX1RPS0VOOgogICAgICAgIHJldHVybiBjLCAyMDAKICAgIHJldHVybiAnRm9yYmlkZGVuJywgNDAzCgpAYXBwLnJvdXRlKCcvd2ViaG9vaycsIG1ldGhvZHM9WydQT1NUJ10pCmRlZiByZWN2KCk6CiAgICBkYXRhID0gcmVxdWVzdC5nZXRfanNvbihzaWxlbnQ9VHJ1ZSkgb3Ige30KICAgIGZvciBlbnRyeSBpbiBkYXRhLmdldCgnZW50cnknLCBbXSk6CiAgICAgICAgcGlkID0gc3RyKGVudHJ5LmdldCgnaWQnLCAnJykpCiAgICAgICAgd2l0aCBnZXRfZGIoKSBhcyBjOgogICAgICAgICAgICBjbGllbnQgPSBjLmV4ZWN1dGUoJ1NFTEVDVCAqIEZST00gY2xpZW50cyBXSEVSRSBpbnN0YWdyYW1fcGFnZV9pZD0/IEFORCBhY3RpdmU9MScsIChwaWQsKSkuZmV0Y2hvbmUoKQogICAgICAgIGlmIG5vdCBjbGllbnQ6CiAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgZm9yIGV2IGluIGVudHJ5LmdldCgnbWVzc2FnaW5nJywgW10pOgogICAgICAgICAgICBzaWQgPSBldi5nZXQoJ3NlbmRlcicsIHt9KS5nZXQoJ2lkJykKICAgICAgICAgICAgbW8gPSBldi5nZXQoJ21lc3NhZ2UnLCB7fSkKICAgICAgICAgICAgdHh0ID0gbW8uZ2V0KCd0ZXh0JykKICAgICAgICAgICAgaWYgbW8uZ2V0KCdpc19lY2hvJykgb3Igbm90IHNpZCBvciBub3QgdHh0OgogICAgICAgICAgICAgICAgY29udGludWUKICAgICAgICAgICAgbG9nX21zZyhjbGllbnRbJ2lkJ10sICdpbicpCiAgICAgICAgICAgIHRyeToKICAgICAgICAgICAgICAgIGNvbnYgPSBnZXRfY29udihjbGllbnRbJ2lkJ10sIHNpZCkKICAgICAgICAgICAgICAgIHIgPSByZXF1ZXN0cy5wb3N0KAogICAgICAgICAgICAgICAgICAgIGNsaWVudFsnZGlmeV9hcGlfdXJsJ10sCiAgICAgICAgICAgICAgICAgICAganNvbj17J2lucHV0cyc6IHt9LCAncXVlcnknOiB0eHQsICdyZXNwb25zZV9tb2RlJzogJ2Jsb2NraW5nJywgJ3VzZXInOiBzaWQsICdjb252ZXJzYXRpb25faWQnOiBjb252IG9yICcnfSwKICAgICAgICAgICAgICAgICAgICBoZWFkZXJzPXsnQXV0aG9yaXphdGlvbic6IGYiQmVhcmVyIHtjbGllbnRbJ2RpZnlfYXBpX2tleSddfSIsICdDb250ZW50LVR5cGUnOiAnYXBwbGljYXRpb24vanNvbid9LAogICAgICAgICAgICAgICAgICAgIHRpbWVvdXQ9MzAKICAgICAgICAgICAgICAgICkKICAgICAgICAgICAgICAgIHIucmFpc2VfZm9yX3N0YXR1cygpCiAgICAgICAgICAgICAgICByZXMgPSByLmpzb24oKQogICAgICAgICAgICAgICAgaWYgcmVzLmdldCgnY29udmVyc2F0aW9uX2lkJyk6CiAgICAgICAgICAgICAgICAgICAgc2F2ZV9jb252KGNsaWVudFsnaWQnXSwgc2lkLCByZXNbJ2NvbnZlcnNhdGlvbl9pZCddKQogICAgICAgICAgICAgICAgcmVwbHkgPSByZXMuZ2V0KCdhbnN3ZXInLCAnJykuc3RyaXAoKSBvciAnU2VtIHJlc3Bvc3RhLicKICAgICAgICAgICAgICAgIGZvciBjaHVuayBpbiBbcmVwbHlbaTppKzEwMDBdIGZvciBpIGluIHJhbmdlKDAsIGxlbihyZXBseSksIDEwMDApXToKICAgICAgICAgICAgICAgICAgICByZXF1ZXN0cy5wb3N0KE1FVEFfU0VORF9VUkwsCiAgICAgICAgICAgICAgICAgICAgICAgIGpzb249eydyZWNpcGllbnQnOiB7J2lkJzogc2lkfSwgJ21lc3NhZ2UnOiB7J3RleHQnOiBjaHVua319LAogICAgICAgICAgICAgICAgICAgICAgICBwYXJhbXM9eydhY2Nlc3NfdG9rZW4nOiBjbGllbnRbJ3BhZ2VfYWNjZXNzX3Rva2VuJ119LCB0aW1lb3V0PTEwKQogICAgICAgICAgICAgICAgbG9nX21zZyhjbGllbnRbJ2lkJ10sICdvdXQnKQogICAgICAgICAgICBleGNlcHQgRXhjZXB0aW9uIGFzIGU6CiAgICAgICAgICAgICAgICBsb2cuZXhjZXB0aW9uKCdFcnJvOiAlcycsIGUpCiAgICByZXR1cm4ganNvbmlmeSh7J3N0YXR1cyc6ICdvayd9KSwgMjAwCgpAYXBwLnJvdXRlKCcvYWRtaW4vbG9naW4nLCBtZXRob2RzPVsnUE9TVCddKQpkZWYgbG9naW4oKToKICAgIGJvZHkgPSByZXF1ZXN0LmdldF9qc29uKHNpbGVudD1UcnVlKSBvciB7fQogICAgcHcgPSBib2R5LmdldCgncGFzc3dvcmQnLCAnJykKICAgIGhhc2hlZCA9IGhhc2hsaWIuc2hhMjU2KHB3LmVuY29kZSgpKS5oZXhkaWdlc3QoKQogICAgaWYgbm90IHNlY3JldHMuY29tcGFyZV9kaWdlc3QoaGFzaGVkLCBBRE1JTl9QQVNTV09SRF9IQVNIKToKICAgICAgICB0aW1lLnNsZWVwKDEpCiAgICAgICAgcmV0dXJuIGpzb25pZnkoeydlcnJvcic6ICdTZW5oYSBpbmNvcnJldGEnfSksIDQwMQogICAgcmV0dXJuIGpzb25pZnkoeyd0b2tlbic6IG1ha2VfdG9rZW4oKX0pCgpAYXBwLnJvdXRlKCcvYWRtaW4vY2xpZW50cycsIG1ldGhvZHM9WydHRVQnXSkKQHJlcXVpcmVfYXV0aApkZWYgbGlzdF9jbGllbnRzKCk6CiAgICB3aXRoIGdldF9kYigpIGFzIGM6CiAgICAgICAgcm93cyA9IGMuZXhlY3V0ZSgnU0VMRUNUIGlkLG5hbWUsaW5zdGFncmFtX3BhZ2VfaWQsZGlmeV9hcGlfdXJsLGFjdGl2ZSxjcmVhdGVkX2F0IEZST00gY2xpZW50cyBPUkRFUiBCWSBpZCBERVNDJykuZmV0Y2hhbGwoKQogICAgcmV0dXJuIGpzb25pZnkoW2RpY3QocikgZm9yIHIgaW4gcm93c10pCgpAYXBwLnJvdXRlKCcvYWRtaW4vY2xpZW50cycsIG1ldGhvZHM9WydQT1NUJ10pCkByZXF1aXJlX2F1dGgKZGVmIGNyZWF0ZV9jbGllbnQoKToKICAgIGJvZHkgPSByZXF1ZXN0LmdldF9qc29uKHNpbGVudD1UcnVlKSBvciB7fQogICAgbWlzcyA9IFtmIGZvciBmIGluIFsnbmFtZScsJ2luc3RhZ3JhbV9wYWdlX2lkJywncGFnZV9hY2Nlc3NfdG9rZW4nLCdkaWZ5X2FwaV9rZXknXSBpZiBub3QgYm9keS5nZXQoZildCiAgICBpZiBtaXNzOgogICAgICAgIHJldHVybiBqc29uaWZ5KHsnZXJyb3InOiBmJ0NhbXBvcyBvYnJpZ2F0b3Jpb3M6IHttaXNzfSd9KSwgNDAwCiAgICB3aXRoIGdldF9kYigpIGFzIGM6CiAgICAgICAgY3VyID0gYy5leGVjdXRlKAogICAgICAgICAgICAnSU5TRVJUIElOVE8gY2xpZW50cyhuYW1lLGluc3RhZ3JhbV9wYWdlX2lkLHBhZ2VfYWNjZXNzX3Rva2VuLGRpZnlfYXBpX2tleSxkaWZ5X2FwaV91cmwpIFZBTFVFUyg/LD8sPyw/LD8pJywKICAgICAgICAgICAgKGJvZHlbJ25hbWUnXSwgYm9keVsnaW5zdGFncmFtX3BhZ2VfaWQnXSwgYm9keVsncGFnZV9hY2Nlc3NfdG9rZW4nXSwgYm9keVsnZGlmeV9hcGlfa2V5J10sCiAgICAgICAgICAgICBib2R5LmdldCgnZGlmeV9hcGlfdXJsJywgJ2h0dHBzOi8vYXBpLmRpZnkuYWkvdjEvY2hhdC1tZXNzYWdlcycpKQogICAgICAgICkKICAgIHJldHVybiBqc29uaWZ5KHsnaWQnOiBjdXIubGFzdHJvd2lkLCAnbWVzc2FnZSc6ICdDcmlhZG8nfSksIDIwMQoKQGFwcC5yb3V0ZSgnL2FkbWluL2NsaWVudHMvPGludDpjaWQ+JywgbWV0aG9kcz1bJ1BVVCddKQpAcmVxdWlyZV9hdXRoCmRlZiB1cGRhdGVfY2xpZW50KGNpZCk6CiAgICBib2R5ID0gcmVxdWVzdC5nZXRfanNvbihzaWxlbnQ9VHJ1ZSkgb3Ige30KICAgIGZpZWxkcyA9IHtrOiBib2R5W2tdIGZvciBrIGluIFsnbmFtZScsJ2luc3RhZ3JhbV9wYWdlX2lkJywncGFnZV9hY2Nlc3NfdG9rZW4nLCdkaWZ5X2FwaV9rZXknLCdkaWZ5X2FwaV91cmwnLCdhY3RpdmUnXSBpZiBrIGluIGJvZHl9CiAgICBpZiBub3QgZmllbGRzOgogICAgICAgIHJldHVybiBqc29uaWZ5KHsnZXJyb3InOiAnTmVuaHVtIGNhbXBvJ30pLCA0MDAKICAgIHdpdGggZ2V0X2RiKCkgYXMgYzoKICAgICAgICBjLmV4ZWN1dGUoZiJVUERBVEUgY2xpZW50cyBTRVQgeycsICcuam9pbihmJ3trfT0/JyBmb3IgayBpbiBmaWVsZHMpfSBXSEVSRSBpZD0/IiwgbGlzdChmaWVsZHMudmFsdWVzKCkpICsgW2NpZF0pCiAgICByZXR1cm4ganNvbmlmeSh7J21lc3NhZ2UnOiAnQXR1YWxpemFkbyd9KQoKQGFwcC5yb3V0ZSgnL2FkbWluL2NsaWVudHMvPGludDpjaWQ+JywgbWV0aG9kcz1bJ0RFTEVURSddKQpAcmVxdWlyZV9hdXRoCmRlZiBkZWxldGVfY2xpZW50KGNpZCk6CiAgICB3aXRoIGdldF9kYigpIGFzIGM6CiAgICAgICAgYy5leGVjdXRlKCdERUxFVEUgRlJPTSBjbGllbnRzIFdIRVJFIGlkPT8nLCAoY2lkLCkpCiAgICByZXR1cm4ganNvbmlmeSh7J21lc3NhZ2UnOiAnUmVtb3ZpZG8nfSkKCkBhcHAucm91dGUoJy9hZG1pbi9zdGF0cycsIG1ldGhvZHM9WydHRVQnXSkKQHJlcXVpcmVfYXV0aApkZWYgc3RhdHMoKToKICAgIHNpbmNlID0gKGRhdGV0aW1lLnV0Y25vdygpIC0gdGltZWRlbHRhKGRheXM9NykpLmlzb2Zvcm1hdCgpCiAgICB3aXRoIGdldF9kYigpIGFzIGM6CiAgICAgICAgcm93cyA9IGMuZXhlY3V0ZSgiIiIKICAgICAgICAgICAgU0VMRUNUIGMuaWQsIGMubmFtZSwgYy5hY3RpdmUsCiAgICAgICAgICAgICAgICAgICBTVU0oQ0FTRSBXSEVOIG0uZGlyZWN0aW9uPSdpbicgIFRIRU4gMSBFTFNFIDAgRU5EKSBBUyByZWNlaXZlZCwKICAgICAgICAgICAgICAgICAgIFNVTShDQVNFIFdIRU4gbS5kaXJlY3Rpb249J291dCcgVEhFTiAxIEVMU0UgMCBFTkQpIEFTIHNlbnQsCiAgICAgICAgICAgICAgICAgICBDT1VOVChESVNUSU5DVCBzLmluc3RhZ3JhbV91c2VyX2lkKSBBUyB1bmlxdWVfdXNlcnMKICAgICAgICAgICAgRlJPTSBjbGllbnRzIGMKICAgICAgICAgICAgTEVGVCBKT0lOIG1lc3NhZ2VfbG9nIG0gT04gbS5jbGllbnRfaWQ9Yy5pZCBBTkQgbS5jcmVhdGVkX2F0Pj0/CiAgICAgICAgICAgIExFRlQgSk9JTiBzZXNzaW9ucyBzIE9OIHMuY2xpZW50X2lkPWMuaWQKICAgICAgICAgICAgR1JPVVAgQlkgYy5pZCBPUkRFUiBCWSByZWNlaXZlZCBERVNDCiAgICAgICAgIiIiLCAoc2luY2UsKSkuZmV0Y2hhbGwoKQogICAgICAgIHRjID0gYy5leGVjdXRlKCdTRUxFQ1QgQ09VTlQoKikgRlJPTSBjbGllbnRzJykuZmV0Y2hvbmUoKVswXQogICAgICAgIGFjID0gYy5leGVjdXRlKCdTRUxFQ1QgQ09VTlQoKikgRlJPTSBjbGllbnRzIFdIRVJFIGFjdGl2ZT0xJykuZmV0Y2hvbmUoKVswXQogICAgcmV0dXJuIGpzb25pZnkoeyd0b3RhbF9jbGllbnRzJzogdGMsICdhY3RpdmVfY2xpZW50cyc6IGFjLCAnY2xpZW50cyc6IFtkaWN0KHIpIGZvciByIGluIHJvd3NdfSkKCkBhcHAucm91dGUoJy9hZG1pbicpCkBhcHAucm91dGUoJy9hZG1pbi8nKQpkZWYgcGFuZWwoKToKICAgIHJldHVybiBzZW5kX2Zyb21fZGlyZWN0b3J5KCcvYXBwL3N0YXRpYycsICdhZG1pbi5odG1sJykKCmlmIF9fbmFtZV9fID09ICdfX21haW5fXyc6CiAgICBpbml0X2RiKCkKICAgIHBvcnQgPSBpbnQob3MuZW52aXJvbi5nZXQoJ1BPUlQnLCA1MDAwKSkKICAgIGFwcC5ydW4oaG9zdD0nMC4wLjAuMCcsIHBvcnQ9cG9ydCkK" | base64 -d > /app/app.py
+        python -c 'from app import init_db; init_db()'
+        exec gunicorn --workers 4 --bind 0.0.0.0:5000 --timeout 60           --access-logfile /data/access.log --error-logfile /data/error.log app:app
+    environment:
+      # ── PREENCHA ESTES 4 VALORES ──────────────────────────────────────────
+      VERIFY_TOKEN: "<PREENCHA_TOKEN_WEBHOOK>"
+      ADMIN_PASSWORD_HASH: "<PREENCHA_HASH_SHA256_DA_SENHA>"
+      JWT_SECRET: "<PREENCHA_STRING_ALEATORIA_LONGA>"
+      ADMIN_EMAIL: "<PREENCHA_SEU_EMAIL>"
+      # ── Deixe assim ───────────────────────────────────────────────────────
+      DB_PATH: /data/bridge.db
+      PORT: "5000"
+      JWT_EXP_HOURS: "8"
+    volumes:
+      - app-data:/data
+    networks:
+      - bridge-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/webhook?hub.mode=subscribe&hub.verify_token=health&hub.challenge=ok"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+
+  # ── Nginx (reverse proxy + SSL) ───────────────────────────────────────────
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: dify-bridge-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - letsencrypt:/etc/letsencrypt:ro
+      - certbot-www:/var/www/certbot:ro
+      - nginx-logs:/var/log/nginx
+    networks:
+      - bridge-net
+    depends_on:
+      - app
+    environment:
+      NGINX_DOMAIN: "<PREENCHA_SEU_DOMINIO>"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        DOMAIN=localhost
+        mkdir -p /etc/nginx/conf.d
+        printf 'limit_req_zone  zone=wh:10m rate=30r/m;
+
+        server {
+
+          listen 80;
+
+          server_name %s;
+
+          location /.well-known/acme-challenge/ { root /var/www/certbot; }
+
+          location / { return 301 https://; }
+
+        }
+
+        server {
+
+          listen 443 ssl;
+
+          http2 on;
+
+          server_name %s;
+
+          ssl_certificate     /etc/letsencrypt/live/%s/fullchain.pem;
+
+          ssl_certificate_key /etc/letsencrypt/live/%s/privkey.pem;
+
+          ssl_protocols TLSv1.2 TLSv1.3;
+
+          ssl_prefer_server_ciphers off;
+
+          add_header Strict-Transport-Security max-age=63072000 always;
+
+          location /webhook {
+
+            limit_req zone=wh burst=20 nodelay;
+
+            proxy_pass http://app:5000;
+
+            proxy_set_header Host ;
+
+            proxy_set_header X-Real-IP ;
+
+            proxy_read_timeout 60s;
+
+          }
+
+          location / {
+
+            proxy_pass http://app:5000;
+
+            proxy_set_header Host ;
+
+            proxy_set_header X-Real-IP ;
+
+            proxy_read_timeout 60s;
+
+          }
+
+        }' "" "" "" "" > /etc/nginx/conf.d/bridge.conf
+        exec nginx -g 'daemon off;'
+
+  # ── Certbot — obtencao inicial do certificado ─────────────────────────────
+  certbot:
+    image: certbot/certbot:latest
+    container_name: dify-bridge-certbot
+    restart: "no"
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - certbot-www:/var/www/certbot
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        certbot certonly           --webroot           --webroot-path=/var/www/certbot           --email            --agree-tos           --no-eff-email           --keep-until-expiring           -d 
+    environment:
+      CERTBOT_DOMAIN: "<PREENCHA_SEU_DOMINIO>"
+      CERTBOT_EMAIL: "<PREENCHA_SEU_EMAIL>"
+    networks:
+      - bridge-net
+    depends_on:
+      - nginx
+
+  # ── Certbot renovacao automatica (loop diario) ────────────────────────────
+  certbot-renew:
+    image: certbot/certbot:latest
+    container_name: dify-bridge-certbot-renew
+    restart: unless-stopped
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - certbot-www:/var/www/certbot
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          sleep 86400
+          certbot renew --quiet
+          echo "SSL verificado: Wed May 27 23:59:47 UTC 2026"
+        done
+    networks:
+      - bridge-net
+
+volumes:
+  app-data:
+  nginx-logs:
+  letsencrypt:
+  certbot-www:
+
+networks:
+  bridge-net:
+    driver: bridge
